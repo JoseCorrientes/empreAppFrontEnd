@@ -1,4 +1,4 @@
-import React, { useState, type ReactNode } from "react";
+import React, { useEffect, useState, type ReactNode } from "react";
 import { type CreateMaterialInput } from "../interfaces/material.interface";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +41,15 @@ export const CreateMaterialModal = ({
     onClose?.();
   };
 
+  //   useEffect(()=>{
+  //     if (!isOpen) setFormData(INITIAL_STATE)
+  //   },[isOpen])
+
+  const handleClose = () => {
+    setFormData(INITIAL_STATE);
+    onClose?.();
+  };
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
@@ -68,7 +77,12 @@ export const CreateMaterialModal = ({
   };
 
   return (
-    <Dialog open={isOpen}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) handleClose();
+      }}
+    >
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
 
       <DialogContent className="sm:max-w-[425px] bg-(--bg-label) shadow-md p-6">
