@@ -8,8 +8,11 @@ import { useForm } from "react-hook-form";
 import { useLoginMutation } from "../hooks/useAuthMutation";
 import { type LoginFormInputs } from "../interfaces/auth.interface";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 
 export const LoginPage = () => {
+  const { t } = useTranslation();
+
   const {
     register,
     handleSubmit,
@@ -37,40 +40,44 @@ export const LoginPage = () => {
     return () => clearTimeout(timer);
   }, [isError, reset]);
 
+  const errorCode = error?.response?.data?.code;
+  console.log({ errorCode });
+
   return (
     <form
+      noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col  gap-4 p-6 w-full max-w-sm bg-(--bg-label) rounded-xl shadow-md"
+      className="flex flex-col  gap-4 p-6 w-full max-w-sm bg-(--bg-label) shadow-md"
     >
       <h2 className="text-2xl font-bold text-center text-(--title-app) mb-4">
-        EmpreApp
+        {t("common.appTitle")}
       </h2>
-      <p className="text-lg text-center text-(--title-card) mb-8">- Login -</p>
+      <p className="text-lg text-center text-(--title-card) mb-8">
+        {t("loginPage.title")}
+      </p>
 
       {/* Alerta Error Global si falla el backend */}
-
       {isError && (
         <p className="text-sm p-2 text-center rounded bg-red-100/50 text-(--error-msg) font-medium">
-          {error?.response?.data?.message ||
-            "Error al conectar con el Servidor"}
+          {errorCode ? t(`apiErrors.${errorCode}`) : t("common.errorServer")}
         </p>
       )}
 
       <div className="flex flex-col gap-1.5">
         <Label className="text-left text-gray-700 font-medium" htmlFor="email">
-          Correo Electrónico
+          {t("loginPage.emailHeader")}
         </Label>
         <Input
           autoComplete="username"
           id="email"
-          placeholder="Ingrese su Email"
+          placeholder={t("loginPage.emailPlaceholder")}
           type="email"
           className="bg-(--bg-placeholder) placeholder:text-(--text-placeholder)"
           {...register("email", {
-            required: "El @mail es Obligatorio",
+            required: t("loginPage.errorRequiredEmail"),
             pattern: {
               value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-              message: "El formato del @mail no es Valido",
+              message: t("loginPage.errorEmailInvalid"),
             },
           })}
         />
@@ -86,17 +93,17 @@ export const LoginPage = () => {
           className="block text-left text-gray-700 font-medium"
           htmlFor="password"
         >
-          Contraseña
+          {t("loginPage.passwordHeader")}
         </Label>
         <div className="relative w-full">
           <Input
             autoComplete="current-password"
             id="password"
-            placeholder="Ingrese su Password"
+            placeholder={t("loginPage.passwordPlaceholder")}
             type={showPassword ? "text" : "password"}
             className="w-full pr-10 bg-(--bg-placeholder) placeholder:text-(--text-placeholder)"
             {...register("password", {
-              required: "El password es Obligatorio",
+              required: t("loginPage.errorRequiredPassword"),
             })}
           />
           <button
@@ -111,6 +118,7 @@ export const LoginPage = () => {
             )}
           </button>
         </div>
+        {/* En caso de errores */}
         {errors.password && (
           <p className="text-sm mt-1 text-(--error-msg)">
             {String(errors.password.message)}
@@ -122,15 +130,17 @@ export const LoginPage = () => {
           to="/auth/forgot-password"
           className="text-xs font-medium text-(--msg)"
         >
-          ¿Olvidaste tu contraseña?
+          {t("loginPage.forgetButton")}
         </Link>
       </div>
       <Button
         type="submit"
-        disabled={isPending || !isValid}
+        // disabled={isPending || !isValid}
         className="w-full bg-(--bg-button) text-(--name-button) hover:bg-(--bg-button-press)"
       >
-        {isPending ? "Ingresando..." : "Ingresar"}
+        {isPending
+          ? t("loginPage.loggingInButton")
+          : t("loginPage.loginButton")}
       </Button>
     </form>
   );

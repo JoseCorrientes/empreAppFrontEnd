@@ -1,5 +1,6 @@
 const API_URL = `${import.meta.env.VITE_API_URL}/auth`;
 import axios from "axios";
+
 import {
   type LoginFormInputs,
   type RegisterFormInput,
@@ -9,15 +10,13 @@ import {
   type ResetPasswordInput,
   type ForgetPasswordInput,
 } from "../interfaces/auth.interface";
+import { apiClient } from "@/lib/api";
 
 export const authService = {
   //Funcion de Login de Usuario
   // @param formData { email, password }
   login: async (formData: LoginFormInputs): Promise<AuthResponse> => {
-    const response = await axios.post<AuthResponse>(
-      `${API_URL}/login`,
-      formData,
-    );
+    const response = await apiClient.post<AuthResponse>("auth/login", formData);
     return response.data;
   },
 
@@ -26,8 +25,8 @@ export const authService = {
   register: async (
     registerFormData: RegisterFormInput,
   ): Promise<AuthRegisterResponse> => {
-    const response = await axios.post<AuthRegisterResponse>(
-      `${API_URL}/register`,
+    const response = await apiClient.post<AuthRegisterResponse>(
+      "/auth/register",
       registerFormData,
     );
     return response.data;
@@ -38,7 +37,10 @@ export const authService = {
   resetPassword: async (
     resetData: ResetPasswordInput,
   ): Promise<BaseApiResponse> => {
-    const response = await axios.post(`${API_URL}/reset-password`, resetData);
+    const response = await apiClient.post<BaseApiResponse>(
+      "/auth/reset-password",
+      resetData,
+    );
     return response.data;
   },
 
@@ -46,8 +48,8 @@ export const authService = {
   forgetPassword: async (
     formData: ForgetPasswordInput,
   ): Promise<BaseApiResponse> => {
-    const response = await axios.post<BaseApiResponse>(
-      `${API_URL}/forgot-password`,
+    const response = await apiClient.post<BaseApiResponse>(
+      "/auth/forgot-password",
       formData,
     );
     return response.data;

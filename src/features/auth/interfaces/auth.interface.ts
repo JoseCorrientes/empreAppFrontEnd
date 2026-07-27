@@ -49,4 +49,8 @@ export interface ForgetPasswordInput {
 
 export interface BackendErrorResponse {
   message: string;
+  code: string;
 }
+// export interface BackendErrorResponse {
+//   message: string;
+// }

@@ -1,0 +1,24 @@
+{
+  "common": {
+    "appTitle": "EmpreApp",
+    "errorServer": "Failed Conecting Server"
+  },
+  "apiErrors": {
+    "INVALID_CREDENTIALS": "Email or Password invalid",
+    "INVALID_INPUT_DATA": "Please fill in the fields accurately",
+    "SERVER_ERROR": "A Server Error happened. Try later"
+  },
+  "loginPage": {
+    "title": "- Login -",
+    "emailHeader": "Email",
+    "emailPlaceholder": "Enter your Email",
+    "passwordHeader": "Password",
+    "passwordPlaceholder": "Enter you Password",
+    "forgetButton": "Forgot your password?",
+    "loginButton": "Login",
+    "loggingInButton": "Logging In...",
+    "errorEmailInvalid": "Invalid Email Format",
+    "errorRequiredEmail": "Email is required",
+    "errorRequiredPassword": "Password is required"
+  }
+}

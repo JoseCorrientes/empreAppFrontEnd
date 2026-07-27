@@ -83,10 +83,15 @@
   --sidebar-ring: oklch(0.708 0 0);
 
   /* App custom colores */
+  --bg-global: #cbd5e1;
+  --title-card: #64748b;
+  --text-inactive: #94a3b8;
+  --text-common: #000000;
+
   /* login & register   */
   --bg-label: #e5e7eb;
   --title-app: #334155;
-  --title-card: #64748b;
+
   --name-field: #475569;
   --bg-placeholder: #ffffff;
   --text-placeholder: #94a3b8;
@@ -95,6 +100,9 @@
   --name-button: #ffffff;
   --msg: #3b82f6;
   --error-msg: #ef4444;
+
+  /* admin   */
+  --bg-layout: #94a3b8;
 }
 
 .dark {

@@ -1,0 +1,25 @@
+{
+  "common": {
+    "appTitle": "EmpreApp",
+    "errorServer": "Error al conectar con el Servidor"
+  },
+  "apiErrors": {
+    "INVALID_CREDENTIALS": "Correo o Contraseña inválida",
+    "INVALID_INPUT_DATA": "Por favor complete los datos correctamente",
+    "SERVER_ERROR": "Ocurrio un error en el Servidor. Intente más tarde"
+  },
+  "loginPage": {
+    "title": "- Login -",
+    "emailHeader": "Correo Electrónico",
+    "emailPlaceholder": "Ingrese su Correo Electrónico",
+    "passwordHeader": "Contraseña",
+    "passwordPlaceholder": "Ingrese su Contraseña",
+    "forgetButton": "¿Olvidaste tu Contraseña?",
+    "loginButton": "Ingresar",
+    "loggingInButton": "Ingresando...",
+
+    "errorEmailInvalid": "El formato del Email no es Valido",
+    "errorRequiredEmail": "El Email es Obligatorio",
+    "errorRequiredPassword": "El password es Obligatorio"
+  }
+}
