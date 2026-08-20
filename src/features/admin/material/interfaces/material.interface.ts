@@ -1,11 +1,3 @@
-export interface Image {
-  _id: string; //id que viene de Mongoose
-  id: string; //id publica de Cloudinary
-  url: string;
-  isFrontPage: boolean;
-  alt?: string;
-}
-
 export interface Material {
   _id: string; // id de mongoose
   name: string;
@@ -44,4 +36,16 @@ export interface CreateMaterialInput {
   unit: "unidad" | "gramo" | "litro" | "hora";
   costPerUnit: number | "";
   active?: boolean;
+}
+
+export interface DeleteMaterialInput {
+  id: string;
+  imageId: string;
+}
+export interface Image {
+  _id: string; //id que viene de Mongoose
+  id: string; //id publica de Cloudinary
+  url: string;
+  isFrontPage: boolean;
+  alt?: string;
 }

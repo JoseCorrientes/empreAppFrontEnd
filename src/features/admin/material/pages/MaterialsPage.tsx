@@ -4,20 +4,25 @@ import { useMemo, useState } from "react";
 import { DataTable } from "../components/DataTable";
 import {
   useCreateMaterial,
+  useDeleteMaterialImage,
   useGetMaterialAll,
+  useSetFrontPageImage,
   useUploadMaterialImages,
 } from "../hooks/useMaterial";
 import { ImageUploaderModal } from "@/components/shared/ImageUploaderModal";
+import { ImageGalleryModal } from "@/components/shared/ImageGalleryModal/ImageGalleryModal";
+import { CreateMaterialModal } from "../components/CreateMaterialModal";
 import {
   type CreateMaterialInput,
   type Material,
 } from "../interfaces/material.interface";
-import { CreateMaterialModal } from "../components/CreateMaterialModal";
 import { Button } from "@/components/ui/button";
 
 export const MaterialsPage = () => {
   const { isPending, mutate: uploadImages } = useUploadMaterialImages();
   const { isPending: isCreating, mutate: createMaterial } = useCreateMaterial();
+  const { mutate: deleteImage } = useDeleteMaterialImage();
+  const { mutate: setFrontPageImage } = useSetFrontPageImage();
 
   //guardo que Material se cliequeo (si se cliqueo alguno)
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(
@@ -26,8 +31,21 @@ export const MaterialsPage = () => {
   //guardo si el modal de carga de imagenes esta abierto o no
   const [isUploaderOpen, setIsUploaderOpen] = useState(false);
 
+  //Guardo si el modal de galeria de imagenes esta abierto o no
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+
   //guardo si el modal de creacion de materiales esta abierto o no
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  const { data: materials, isLoading, isError } = useGetMaterialAll();
+
+  // Mantener selectedMaterial sincronizado con la lista de React Query cuando subís/borrás fotos
+  const currentMaterial = useMemo(() => {
+    if (!selectedMaterial || !materials) return selectedMaterial;
+    return (
+      materials.find((m) => m._id === selectedMaterial._id) || selectedMaterial
+    );
+  }, [materials, selectedMaterial]);
 
   //se ejecuta esta funcion cuando cliqueas en la comuna imagenes
   const handleImageClick = (material: Material) => {
@@ -39,16 +57,14 @@ export const MaterialsPage = () => {
       //si dice sin fotos abrimos el modal de carga de imagenes
       setIsUploaderOpen(true);
     } else {
-      //si ya tiene fotos por ahora abrimos alert, luego abriremos modal de modificacion
-      alert(`Abriendo Galeria de fotos de ${material.name}`);
+      //si tiene fotos abrimos el modal Galeria de imagenes
+      setIsGalleryOpen(true);
     }
   };
   //Generamos las columnas pasandole nuestra funcion handlerImageClick
   const columns = useMemo(() => {
     return getColumns(handleImageClick);
   }, []);
-
-  const { data: materials, isLoading, isError } = useGetMaterialAll();
 
   if (isLoading) {
     return (
@@ -72,6 +88,20 @@ export const MaterialsPage = () => {
         setIsCreateModalOpen(false);
       },
     });
+  };
+
+  // Callback para subir imágenes adicionales desde la galería
+  const handleUploadMoreFromGallery = (files: File[]) => {
+    if (!currentMaterial?._id) return;
+
+    uploadImages(
+      { id: currentMaterial._id, files },
+      {
+        onSuccess: () => {
+          // React Query re-evalúa "materials", lo que actualiza "currentMaterial" automáticamente
+        },
+      },
+    );
   };
 
   return (
@@ -128,6 +158,34 @@ export const MaterialsPage = () => {
         onClose={() => setIsCreateModalOpen(false)}
         onSubmit={handleCreateMaterial}
         isSubmitting={isCreating}
+      />
+
+      {/* Colocamos el modal de mostrar la galeria de imagenes */}
+      {/* Modal 3: Galeria de Imagenes */}
+      <ImageGalleryModal
+        title={`- ${currentMaterial?.name || ""} - `}
+        isOpen={isGalleryOpen}
+        onClose={() => {
+          setSelectedMaterial(null);
+          setIsGalleryOpen(false);
+        }}
+        images={currentMaterial?.images || []}
+        isAdmin={true}
+        onUploadMore={handleUploadMoreFromGallery}
+        onDeleteImage={(imageId) => {
+          deleteImage({
+            id: currentMaterial?._id || "",
+            imageId: imageId || "",
+          });
+        }}
+        onSetFrontImage={(imageId) => {
+          console.log("marcar portada con id:", imageId);
+          if (!currentMaterial?._id || currentMaterial._id === "") return;
+          setFrontPageImage({
+            id: currentMaterial._id,
+            imageId,
+          });
+        }}
       />
     </div>
   );

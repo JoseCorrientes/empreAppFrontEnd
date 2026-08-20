@@ -1,16 +1,17 @@
 import { AxiosError } from "axios";
 import { materialServices } from "../services/materialServices";
-import { type CreateMaterialInput } from "../interfaces/material.interface";
-import {
-  QueryClient,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import type {
+  CreateMaterialInput,
+  DeleteMaterialInput,
+  DeleteMaterialInput as SetFrontPageImageInput,
+} from "../interfaces/material.interface";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   BackendErrorResponse,
   ChangeStatusResponse as MaterialCreateResponse,
   ChangeStatusResponse as MaterialUploadImagesResponse,
+  ChangeStatusResponse as MaterialDeletedImageResponse,
+  ChangeStatusResponse as SetFrontPageImageResponse,
 } from "../interfaces/material.interface";
 import { toast } from "sonner";
 
@@ -76,6 +77,48 @@ export const useCreateMaterial = () => {
       const errorMessage =
         error.response?.data.message ||
         "Ocurrio un error inesperado en el servidor";
+      toast.error(errorMessage);
+    },
+  });
+};
+
+export const useDeleteMaterialImage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, imageId }: DeleteMaterialInput) =>
+      materialServices.deleteMaterialImage({ id, imageId }),
+
+    onSuccess: (data: MaterialDeletedImageResponse) => {
+      toast.success(data.message || "Imagen Borrada con éxito");
+      queryClient.invalidateQueries({
+        queryKey: ["materials"],
+      });
+    },
+    onError: (error: AxiosError<BackendErrorResponse>) => {
+      const errorMessage =
+        error.response?.data.message || "Ocurrio un error inesperado";
+      toast.error(errorMessage);
+    },
+  });
+};
+
+export const useSetFrontPageImage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, imageId }: SetFrontPageImageInput) =>
+      materialServices.setFrontPageImage({ id, imageId }),
+
+    onSuccess: (data: SetFrontPageImageResponse) => {
+      toast.success(data.message || "Se cambió la imagen de Carátula");
+      queryClient.invalidateQueries({
+        queryKey: ["materials"],
+      });
+    },
+    onError: (error: AxiosError<BackendErrorResponse>) => {
+      const errorMessage =
+        error.response?.data.message || "Ocurrio un error inesperado";
       toast.error(errorMessage);
     },
   });

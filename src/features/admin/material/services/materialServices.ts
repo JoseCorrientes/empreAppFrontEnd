@@ -1,11 +1,13 @@
 import { apiClient } from "@/lib/api";
-import {
-  type ChangeStatusResponse,
-  type CreateMaterialInput,
+import type {
+  CreateMaterialInput,
+  ChangeStatusResponse,
 } from "../interfaces/material.interface";
 import type {
   MaterialAllResponse,
   Material,
+  DeleteMaterialInput,
+  DeleteMaterialInput as SetFrontPageImageInput,
 } from "../interfaces/material.interface";
 
 export const materialServices = {
@@ -26,9 +28,6 @@ export const materialServices = {
         },
       },
     );
-
-    console.log({ response });
-
     return response.data;
   },
 
@@ -40,7 +39,6 @@ export const materialServices = {
     });
 
     const token = localStorage.getItem("EmpreAppToken");
-    console.log({ token });
     const response = await apiClient.put(`/materials/${id}/images`, formData, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -58,6 +56,32 @@ export const materialServices = {
         Authorization: `Bearer ${token}`,
       },
     });
+    return response.data;
+  },
+
+  deleteMaterialImage: async ({ id, imageId }: DeleteMaterialInput) => {
+    const token = localStorage.getItem("EmpreAppToken");
+    const response = await apiClient.delete(
+      `/materials/${id}/image/${imageId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+    return response.data;
+  },
+  setFrontPageImage: async ({ id, imageId }: SetFrontPageImageInput) => {
+    const token = localStorage.getItem("EmpreAppToken");
+    const response = await apiClient.put(
+      `/materials/${id}/imageFrontPage/${imageId}`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
     return response.data;
   },
 };
